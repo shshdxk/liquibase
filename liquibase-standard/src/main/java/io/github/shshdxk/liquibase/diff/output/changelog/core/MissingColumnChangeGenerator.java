@@ -5,6 +5,9 @@ import io.github.shshdxk.liquibase.change.Change;
 import io.github.shshdxk.liquibase.change.ConstraintsConfig;
 import io.github.shshdxk.liquibase.change.core.AddColumnChange;
 import io.github.shshdxk.liquibase.database.Database;
+import io.github.shshdxk.liquibase.datatype.DataTypeFactory;
+import io.github.shshdxk.liquibase.datatype.DatabaseDataType;
+import io.github.shshdxk.liquibase.datatype.LiquibaseDataType;
 import io.github.shshdxk.liquibase.diff.output.DiffOutputControl;
 import io.github.shshdxk.liquibase.diff.output.changelog.AbstractChangeGenerator;
 import io.github.shshdxk.liquibase.diff.output.changelog.ChangeGeneratorChain;
@@ -66,7 +69,10 @@ public class MissingColumnChangeGenerator extends AbstractChangeGenerator implem
         AddColumnConfig columnConfig = createAddColumnConfig();
         columnConfig.setName(column.getName());
 
-        columnConfig.setType(column.getType().toString());
+        LiquibaseDataType ldt = DataTypeFactory.getInstance().from(column.getType(), referenceDatabase);
+        DatabaseDataType ddt = ldt.toDatabaseDataType(comparisonDatabase);
+
+        columnConfig.setType(ddt.getType());
 
         MissingTableChangeGenerator.setDefaultValue(columnConfig, column, comparisonDatabase);
 
